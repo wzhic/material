@@ -6,6 +6,7 @@ import { describe, expect, it, vi } from 'vitest';
 import {
   codexExtraResources,
   configureCodexResourcesForTarget,
+  configureFfmpegRuntimeResourcesForTarget,
   configureLearnedRuntimeResourcesForTarget,
 } from '../../forge.config';
 
@@ -65,6 +66,54 @@ describe('Codex packaged resources', () => {
       process.platform === 'win32' ? 'codex.exe' : 'codex',
       'LICENSE',
     ]);
+  });
+});
+
+describe('FFmpeg packaged resources', () => {
+  it('adds only a target-verified ffmpeg-runtime directory', async () => {
+    const forgeConfig = {
+      packagerConfig: { extraResource: [] as string[] },
+    } as ResolvedForgeConfig;
+    const bundle = path.resolve('fixtures', 'ffmpeg-runtime');
+    const verify = vi.fn(async () => ({
+      bundleVersion: '1',
+      ffmpegPath: path.join(bundle, 'bin', 'ffmpeg'),
+      ffprobePath: path.join(bundle, 'bin', 'ffprobe'),
+      verifyIntegrity: vi.fn(),
+    }));
+
+    await configureFfmpegRuntimeResourcesForTarget(
+      forgeConfig,
+      'darwin',
+      'arm64',
+      { MATERIAL_FFMPEG_RUNTIME_BUNDLE: bundle },
+      verify,
+    );
+
+    expect(verify).toHaveBeenCalledWith({ arch: 'arm64', platform: 'darwin', root: bundle });
+    expect(forgeConfig.packagerConfig.extraResource).toEqual([bundle]);
+  });
+
+  it('fails a release package when FFmpeg was required but not supplied', async () => {
+    const forgeConfig = { packagerConfig: {} } as ResolvedForgeConfig;
+
+    await expect(configureFfmpegRuntimeResourcesForTarget(
+      forgeConfig,
+      'win32',
+      'x64',
+      { MATERIAL_REQUIRE_FFMPEG_RUNTIME: '1' },
+    )).rejects.toThrow(/verified FFmpeg runtime bundle is required/i);
+  });
+
+  it('rejects an ambiguously named FFmpeg runtime directory', async () => {
+    const forgeConfig = { packagerConfig: {} } as ResolvedForgeConfig;
+
+    await expect(configureFfmpegRuntimeResourcesForTarget(
+      forgeConfig,
+      'darwin',
+      'arm64',
+      { MATERIAL_FFMPEG_RUNTIME_BUNDLE: path.resolve('wrong-name') },
+    )).rejects.toThrow(/absolute ffmpeg-runtime directory/i);
   });
 });
 

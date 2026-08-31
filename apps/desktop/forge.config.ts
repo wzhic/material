@@ -16,6 +16,7 @@ import electronChecksums from 'electron/checksums.json';
 import { createRequire } from 'node:module';
 import path from 'node:path';
 
+import { resolveFfmpegRuntimeBundle } from './src/media-tools/ffmpeg-runtime-bundle';
 import { resolveLearnedRuntimeBundle } from './src/media-tools/learned-runtime-bundle';
 import { mainConfig } from './webpack.main.config';
 import { rendererConfig } from './webpack.renderer.config';
@@ -104,6 +105,36 @@ export const configureCodexResourcesForTarget = async (
 };
 
 type LearnedRuntimeVerifier = typeof resolveLearnedRuntimeBundle;
+type FfmpegRuntimeVerifier = typeof resolveFfmpegRuntimeBundle;
+
+export const configureFfmpegRuntimeResourcesForTarget = async (
+  forgeConfig: ResolvedForgeConfig,
+  platform: ForgePlatform,
+  arch: ForgeArch,
+  environment: NodeJS.ProcessEnv = process.env,
+  verify: FfmpegRuntimeVerifier = resolveFfmpegRuntimeBundle,
+): Promise<void> => {
+  const configuredRoot = environment.MATERIAL_FFMPEG_RUNTIME_BUNDLE;
+  if (!configuredRoot) {
+    if (environment.MATERIAL_REQUIRE_FFMPEG_RUNTIME === '1') {
+      throw new Error('A verified FFmpeg runtime bundle is required for this package');
+    }
+    return;
+  }
+  if (!path.isAbsolute(configuredRoot) || path.basename(configuredRoot) !== 'ffmpeg-runtime') {
+    throw new Error('FFmpeg runtime bundle must be an absolute ffmpeg-runtime directory');
+  }
+  await verify({
+    arch: arch as NodeJS.Architecture,
+    platform: platform as NodeJS.Platform,
+    root: configuredRoot,
+  });
+  const existing = forgeConfig.packagerConfig.extraResource;
+  const existingResources = Array.isArray(existing)
+    ? existing
+    : existing ? [existing] : [];
+  forgeConfig.packagerConfig.extraResource = [...existingResources, configuredRoot];
+};
 
 export const configureLearnedRuntimeResourcesForTarget = async (
   forgeConfig: ResolvedForgeConfig,
@@ -140,6 +171,7 @@ export const configurePackageResourcesForTarget = async (
   arch: ForgeArch,
 ): Promise<void> => {
   await configureCodexResourcesForTarget(forgeConfig, platform, arch);
+  await configureFfmpegRuntimeResourcesForTarget(forgeConfig, platform, arch);
   await configureLearnedRuntimeResourcesForTarget(forgeConfig, platform, arch);
 };
 

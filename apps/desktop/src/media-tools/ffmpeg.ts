@@ -56,6 +56,7 @@ export interface FfmpegRuntimeConfiguration {
   ffmpegPath?: string;
   ffprobePath?: string;
   pathValue?: string;
+  verifyIntegrity?: () => Promise<void>;
 }
 
 export interface FrameExtractionRequest {
@@ -552,6 +553,17 @@ export class FfmpegMediaTools {
   }
 
   private async resolveRuntimes(): Promise<void> {
+    if (this.configuration.verifyIntegrity) {
+      try {
+        await this.configuration.verifyIntegrity();
+      } catch {
+        this.ffmpeg = null;
+        this.ffprobe = null;
+        this.ffmpegVersion = null;
+        this.ffprobeVersion = null;
+        return;
+      }
+    }
     if (this.ffmpeg === null) {
       this.ffmpeg = await resolveExecutable(
         'ffmpeg',

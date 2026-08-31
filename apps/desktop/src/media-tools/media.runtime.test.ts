@@ -182,10 +182,15 @@ describe('real deterministic media runtime', () => {
     expect(audio).toMatchObject({ hasAudio: false, waveform: [] });
     const normalized = normalizeMediaEvidence({ mediaKind: 'image', probe });
     expect(normalized).toMatchObject({
-      evidence: [],
+      evidence: [expect.objectContaining({
+        evidenceType: 'metadata.media',
+        locator: expect.objectContaining({ kind: 'image_region' }),
+        mediaKind: 'image',
+      })],
       limitations: ['未提供 OCR 结果'],
       timeline: [],
     });
+    expect(normalized.evidence).toHaveLength(1);
     expect(JSON.stringify({ audio, frames, normalized, probe })).not.toContain(root);
   }, 60_000);
 

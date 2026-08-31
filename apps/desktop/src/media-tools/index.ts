@@ -1,5 +1,7 @@
 export * from './contracts';
 export * from './ffmpeg';
+export * from './ffmpeg-runtime-bundle';
+export * from './ffmpeg-runtime-configuration';
 export * from './learned-runtime';
 export * from './normalizer';
 export * from './process';
