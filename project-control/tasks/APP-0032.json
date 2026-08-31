@@ -1,0 +1,1505 @@
+{
+  "allowed_commands": [
+    "python3 tools/governance/taskctl.py current --json",
+    "python3 tools/governance/reconcile.py session --json",
+    "python3 tools/governance/reconcile.py docs --json",
+    "python3 tools/governance/reconcile.py static --json",
+    "python3 tools/governance/reconcile.py precommit --json",
+    "python3 tools/governance/taskctl.py begin APP-0032",
+    "python3 tools/governance/taskctl.py run-validation APP-0032",
+    "python3 tools/governance/taskctl.py run-required APP-0032",
+    "python3 tools/governance/taskctl.py commit-task APP-0032",
+    "python3 tools/governance/taskctl.py push-task APP-0032",
+    "python3 tools/governance/taskctl.py open-pr APP-0032",
+    "npm --prefix apps/desktop install",
+    "npm --prefix apps/desktop run lint",
+    "npm --prefix apps/desktop run typecheck",
+    "npm --prefix apps/desktop run test",
+    "npm --prefix apps/desktop run test:ffmpeg-runtime",
+    "npm --prefix apps/desktop run test:media-runtime",
+    "npm --prefix apps/desktop run test:learned-runtime",
+    "npm --prefix apps/desktop run package"
+  ],
+  "allowed_paths": [
+    "apps/desktop/**",
+    "docs/requirements/单素材分析-REQ-0005/单素材分析-REQ-0005-v1.0.md",
+    "docs/development/内置FFmpeg媒体运行时-DEV-0023-v1.0.md",
+    "docs/development/确定性媒体解析-DEV-0009-v1.0.md",
+    "docs/development/README.md",
+    "docs/troubleshooting/内置FFmpeg媒体运行时-TRB-0020-v1.0.md",
+    "docs/troubleshooting/确定性媒体解析-TRB-0006-v1.0.md",
+    "docs/troubleshooting/README.md",
+    "project-control/**"
+  ],
+  "allowed_tools": [
+    "apply_patch",
+    "ApplyPatch",
+    "Bash",
+    "Read",
+    "Glob",
+    "Grep",
+    "view_image",
+    "codex_app__read_thread_terminal"
+  ],
+  "assumptions": [
+    {
+      "id": "APP-0032-ASM-001",
+      "source": "当前用户消息与已核对发行包内容",
+      "statement": "用户明确要求将音频识别所需相关内容打包进客户端；本任务补齐 APP-0030 学习模型 bundle 之外的 FFmpeg/ffprobe 缺口。",
+      "status": "confirmed"
+    },
+    {
+      "id": "APP-0032-ASM-002",
+      "source": "FFmpeg 官方 LGPL 合规清单与当前只需内置解码/滤镜/输出能力",
+      "statement": "默认发行 FFmpeg 9.0.1 LGPL-2.1-or-later 构建，禁用 GPL 与 nonfree 选项，并将对应源码归档、构建参数、许可和差异文件与二进制一起受控。",
+      "status": "confirmed"
+    },
+    {
+      "id": "APP-0032-ASM-003",
+      "source": "APP-0030 已采用的可维护发行边界",
+      "statement": "大型和平台化二进制不提交 Git；仓库提交组装器、完整性验证、版本/许可基线和打包注入合同，发行构建提供对应平台 bundle。",
+      "status": "confirmed"
+    },
+    {
+      "id": "APP-0032-ASM-004",
+      "source": "客户端开箱即用和不静默切换边界",
+      "statement": "已打包客户端必须使用随应用提供的完整 bundle；不得因 bundle 缺失或损坏而回退到用户 PATH。",
+      "status": "confirmed"
+    },
+    {
+      "id": "APP-0032-ASM-005",
+      "source": "已确认的跨平台独立发行约束",
+      "statement": "macOS arm64、macOS x64 与 Windows x64 的 FFmpeg 二进制分开构建和验证；当前机器只对 macOS arm64 实物发行包给出真实结论。",
+      "status": "confirmed"
+    }
+  ],
+  "base_branch": "codex/req-0005-app-0030-learned-media-runtime",
+  "blockers": [],
+  "branch": "codex/req-0005-app-0032-bundled-ffmpeg-runtime",
+  "ci_trust": {
+    "api_base": "https://api.github.com",
+    "api_version": "2026-03-10",
+    "ci_events": [
+      "pull_request",
+      "push"
+    ],
+    "post_merge_events": [
+      "push"
+    ],
+    "private": true,
+    "provider": "github_actions_rest_v1",
+    "repository": "wzhic/material",
+    "required_jobs": {
+      "pull_request": [
+        "Governance (ubuntu-latest)",
+        "Governance (macos-latest)",
+        "Governance (windows-latest)"
+      ],
+      "push": [
+        "Governance (ubuntu-latest)",
+        "Governance (macos-latest)",
+        "Governance (windows-latest)"
+      ]
+    },
+    "token_env": "MATERIAL_GITHUB_ACTIONS_READ_TOKEN",
+    "workflow_path": ".github/workflows/governance.yml"
+  },
+  "coordination": {
+    "compatibility_matrix_doc": "docs/requirements/单素材分析-REQ-0005/单素材分析-REQ-0005-v1.0.md",
+    "coordinator_task": "APP-0032",
+    "deployment_order": [
+      "mac",
+      "win"
+    ],
+    "mode": "coordinated-multi",
+    "rollback_order": [
+      "win",
+      "mac"
+    ],
+    "unit_rollback_checks": {
+      "mac": [
+        "desktop_tests",
+        "desktop_package"
+      ],
+      "win": [
+        "desktop_tests",
+        "desktop_package"
+      ]
+    },
+    "unit_tasks": {
+      "mac": "APP-0032",
+      "win": "APP-0032"
+    },
+    "unit_validation_checks": {
+      "mac": [
+        "desktop_lint",
+        "desktop_typecheck",
+        "desktop_tests",
+        "desktop_ffmpeg_runtime_tests",
+        "desktop_learned_runtime_tests",
+        "desktop_package"
+      ],
+      "win": [
+        "desktop_lint",
+        "desktop_typecheck",
+        "desktop_tests",
+        "desktop_ffmpeg_runtime_tests",
+        "desktop_learned_runtime_tests",
+        "desktop_package"
+      ]
+    }
+  },
+  "created_at": "2026-08-31T07:06:14+00:00",
+  "dependencies": [],
+  "git": {
+    "committed_sha": "fe304783688aef41487bcb45eb62057dd1c2e901"
+  },
+  "history": [
+    {
+      "actor": "Codex",
+      "at": "2026-08-31T07:06:39+00:00",
+      "base_branch": "codex/req-0005-app-0030-learned-media-runtime",
+      "branch": "codex/req-0005-app-0032-bundled-ffmpeg-runtime",
+      "event": "local_branch_started",
+      "reason": "用户要求将音频识别相关运行时完整打包进客户端，开始补齐 FFmpeg/ffprobe 发行缺口"
+    },
+    {
+      "actor": "Codex",
+      "at": "2026-08-31T07:06:39+00:00",
+      "event": "task_started",
+      "from": "DRAFT",
+      "reason": "用户要求将音频识别相关运行时完整打包进客户端，开始补齐 FFmpeg/ffprobe 发行缺口",
+      "to": "IN_PROGRESS"
+    },
+    {
+      "actor": "Codex",
+      "at": "2026-08-31T07:44:23+00:00",
+      "from": "IN_PROGRESS",
+      "reason": "受控本地门禁全部通过，并另行完成真实 FFmpeg 媒体与完整学习型运行时联合 package 验证",
+      "to": "LOCAL_VERIFIED"
+    },
+    {
+      "actor": "Codex",
+      "at": "2026-08-31T07:46:44+00:00",
+      "event": "same_scope_rework",
+      "from": "LOCAL_VERIFIED",
+      "reason": "在同范围内先登记精确提交清单，再对最终内容状态重新执行受控本地验证",
+      "to": "IN_PROGRESS"
+    },
+    {
+      "actor": "Codex",
+      "at": "2026-08-31T07:47:43+00:00",
+      "from": "IN_PROGRESS",
+      "reason": "最终精确清单状态下受控本地门禁全部通过，并保留真实联合 package 验收产物",
+      "to": "LOCAL_VERIFIED"
+    },
+    {
+      "actor": "Codex",
+      "at": "2026-08-31T07:48:14+00:00",
+      "from": "LOCAL_VERIFIED",
+      "reason": "完成 FFmpeg/ffprobe 内置运行时、完整性校验、联合客户端打包及本地验证",
+      "to": "COMMITTED"
+    }
+  ],
+  "open_questions": [],
+  "release_units": [
+    "mac",
+    "win"
+  ],
+  "required_docs": [
+    "docs/requirements/单素材分析-REQ-0005/单素材分析-REQ-0005-v1.0.md",
+    "docs/development/内置FFmpeg媒体运行时-DEV-0023-v1.0.md"
+  ],
+  "requirement": {
+    "id": "单素材分析-REQ-0005",
+    "interaction_kind": "non_ui",
+    "name": "FFmpeg与音频解析运行时随客户端打包",
+    "version": "v1.0"
+  },
+  "review_authority": {
+    "identity": "material-project-owner",
+    "key_fingerprint": "SHA256:4QhGxHaVWwbZzLTyBNp/lWD+tqNXtDt84oDzH4Wnx+E",
+    "namespace": "material-governance-review",
+    "public_key": "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIFNUEE8v6J5aSzWklD+6mhnu3Uff0P/q9so0iRsvQxyJ material-governance-review",
+    "scheme": "ssh-keygen-y-v1"
+  },
+  "rework_history": [
+    {
+      "actor": "Codex",
+      "archived_validation_results": [
+        {
+          "actor": "controlled-validation-runner",
+          "argv_sha256": "sha256:a680dbd79de283bc8732535d34ed1815c428be8b0af95385158f61985e02de2c",
+          "check_id": "docs_reconcile",
+          "declared_argv": [
+            "python3",
+            "tools/governance/reconcile.py",
+            "docs",
+            "--json"
+          ],
+          "duration_ms": 891,
+          "environment": "controlled-local",
+          "evidence": "controlled-validation-runner-v1 derived status from process execution",
+          "executed_argv": [
+            "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/bin/python3.9",
+            "tools/governance/reconcile.py",
+            "docs",
+            "--json"
+          ],
+          "exit_code": 0,
+          "finished_at": "2026-08-31T07:43:17+00:00",
+          "integrity": {
+            "issues": [],
+            "managed_content_subject_after": "workspace:sha256:d50ad1642687c605d0453b974afbb8cb8fe5117fdbf4299d615ff8b2bffc905b",
+            "managed_content_subject_before": "workspace:sha256:d50ad1642687c605d0453b974afbb8cb8fe5117fdbf4299d615ff8b2bffc905b",
+            "protected_state_digest_after": "protected-state:sha256:f7f4da39cdb0a70c5576df75e1363c01c7ad715a5f50c6ecce65d61037710532",
+            "protected_state_digest_before": "protected-state:sha256:f7f4da39cdb0a70c5576df75e1363c01c7ad715a5f50c6ecce65d61037710532",
+            "scope_hash_after": "sha256:f0c28aaf531c768e30adf00a277f642188c80330a7101f637ab3e7351f50bf8d",
+            "scope_hash_before": "sha256:f0c28aaf531c768e30adf00a277f642188c80330a7101f637ab3e7351f50bf8d",
+            "unchanged": true
+          },
+          "launch_error": null,
+          "phase": "local",
+          "plan_sha256": "sha256:4740be12410ac8ec467d82615daaf967b78c6790dd25d441bb6cb864732d690d",
+          "platform": {
+            "machine": "arm64",
+            "release": "25.5.0",
+            "system": "Darwin"
+          },
+          "python": {
+            "executable": "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/bin/python3.9",
+            "implementation": "CPython",
+            "version": "3.9.6"
+          },
+          "recorded_at": "2026-08-31T07:43:17+00:00",
+          "release_unit": null,
+          "release_units": [
+            "mac",
+            "win"
+          ],
+          "runner_version": "controlled-validation-runner-v1",
+          "scope_hash": "sha256:f0c28aaf531c768e30adf00a277f642188c80330a7101f637ab3e7351f50bf8d",
+          "source": "controlled-validation-runner-v1",
+          "started_at": "2026-08-31T07:43:17+00:00",
+          "status": "passed",
+          "stderr": {
+            "byte_count": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "stdout": {
+            "byte_count": 21797,
+            "sha256": "4a71cdb465da63e13c603559c1c156216803141a9eab775fd2923f3faa656cbf"
+          },
+          "subject": "workspace:sha256:d50ad1642687c605d0453b974afbb8cb8fe5117fdbf4299d615ff8b2bffc905b",
+          "timed_out": false,
+          "timeout_seconds": 120.0
+        },
+        {
+          "actor": "controlled-validation-runner",
+          "argv_sha256": "sha256:e00bcb3ab83778088a7c5e5a6f63792549dcff2cf5b16922fde245973f5b644c",
+          "check_id": "repository_reconcile",
+          "declared_argv": [
+            "python3",
+            "tools/governance/reconcile.py",
+            "static",
+            "--json"
+          ],
+          "duration_ms": 811,
+          "environment": "controlled-local",
+          "evidence": "controlled-validation-runner-v1 derived status from process execution",
+          "executed_argv": [
+            "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/bin/python3.9",
+            "tools/governance/reconcile.py",
+            "static",
+            "--json"
+          ],
+          "exit_code": 0,
+          "finished_at": "2026-08-31T07:43:18+00:00",
+          "integrity": {
+            "issues": [],
+            "managed_content_subject_after": "workspace:sha256:d50ad1642687c605d0453b974afbb8cb8fe5117fdbf4299d615ff8b2bffc905b",
+            "managed_content_subject_before": "workspace:sha256:d50ad1642687c605d0453b974afbb8cb8fe5117fdbf4299d615ff8b2bffc905b",
+            "protected_state_digest_after": "protected-state:sha256:f7f4da39cdb0a70c5576df75e1363c01c7ad715a5f50c6ecce65d61037710532",
+            "protected_state_digest_before": "protected-state:sha256:f7f4da39cdb0a70c5576df75e1363c01c7ad715a5f50c6ecce65d61037710532",
+            "scope_hash_after": "sha256:f0c28aaf531c768e30adf00a277f642188c80330a7101f637ab3e7351f50bf8d",
+            "scope_hash_before": "sha256:f0c28aaf531c768e30adf00a277f642188c80330a7101f637ab3e7351f50bf8d",
+            "unchanged": true
+          },
+          "launch_error": null,
+          "phase": "local",
+          "plan_sha256": "sha256:fa1a62b36699931ec7d87b101be653fff74aec45419fa9dfe5f1e90857bb5699",
+          "platform": {
+            "machine": "arm64",
+            "release": "25.5.0",
+            "system": "Darwin"
+          },
+          "python": {
+            "executable": "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/bin/python3.9",
+            "implementation": "CPython",
+            "version": "3.9.6"
+          },
+          "recorded_at": "2026-08-31T07:43:18+00:00",
+          "release_unit": null,
+          "release_units": [
+            "mac",
+            "win"
+          ],
+          "runner_version": "controlled-validation-runner-v1",
+          "scope_hash": "sha256:f0c28aaf531c768e30adf00a277f642188c80330a7101f637ab3e7351f50bf8d",
+          "source": "controlled-validation-runner-v1",
+          "started_at": "2026-08-31T07:43:17+00:00",
+          "status": "passed",
+          "stderr": {
+            "byte_count": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "stdout": {
+            "byte_count": 23702,
+            "sha256": "0f0e671753b13f854f0fdaa538fc172151856a86b5e2d4ccf6cf2eed545c30de"
+          },
+          "subject": "workspace:sha256:d50ad1642687c605d0453b974afbb8cb8fe5117fdbf4299d615ff8b2bffc905b",
+          "timed_out": false,
+          "timeout_seconds": 120.0
+        },
+        {
+          "actor": "controlled-validation-runner",
+          "argv_sha256": "sha256:08914c8f7756f4b4b31416e9c69e2eaae2ceb94b35ac5813fe5a5116994d9aca",
+          "check_id": "desktop_lint",
+          "declared_argv": [
+            "npm",
+            "--prefix",
+            "apps/desktop",
+            "run",
+            "lint"
+          ],
+          "duration_ms": 2022,
+          "environment": "controlled-local",
+          "evidence": "controlled-validation-runner-v1 derived status from process execution",
+          "executed_argv": [
+            "npm",
+            "--prefix",
+            "apps/desktop",
+            "run",
+            "lint"
+          ],
+          "exit_code": 0,
+          "finished_at": "2026-08-31T07:43:20+00:00",
+          "integrity": {
+            "issues": [],
+            "managed_content_subject_after": "workspace:sha256:d50ad1642687c605d0453b974afbb8cb8fe5117fdbf4299d615ff8b2bffc905b",
+            "managed_content_subject_before": "workspace:sha256:d50ad1642687c605d0453b974afbb8cb8fe5117fdbf4299d615ff8b2bffc905b",
+            "protected_state_digest_after": "protected-state:sha256:f7f4da39cdb0a70c5576df75e1363c01c7ad715a5f50c6ecce65d61037710532",
+            "protected_state_digest_before": "protected-state:sha256:f7f4da39cdb0a70c5576df75e1363c01c7ad715a5f50c6ecce65d61037710532",
+            "scope_hash_after": "sha256:f0c28aaf531c768e30adf00a277f642188c80330a7101f637ab3e7351f50bf8d",
+            "scope_hash_before": "sha256:f0c28aaf531c768e30adf00a277f642188c80330a7101f637ab3e7351f50bf8d",
+            "unchanged": true
+          },
+          "launch_error": null,
+          "phase": "local",
+          "plan_sha256": "sha256:b933dd8afe4834e577f59c65204adbcdc2b2393c158a69a61181e1cd5d9bc5ec",
+          "platform": {
+            "machine": "arm64",
+            "release": "25.5.0",
+            "system": "Darwin"
+          },
+          "python": {
+            "executable": "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/bin/python3.9",
+            "implementation": "CPython",
+            "version": "3.9.6"
+          },
+          "recorded_at": "2026-08-31T07:43:20+00:00",
+          "release_unit": null,
+          "release_units": [
+            "mac",
+            "win"
+          ],
+          "runner_version": "controlled-validation-runner-v1",
+          "scope_hash": "sha256:f0c28aaf531c768e30adf00a277f642188c80330a7101f637ab3e7351f50bf8d",
+          "source": "controlled-validation-runner-v1",
+          "started_at": "2026-08-31T07:43:18+00:00",
+          "status": "passed",
+          "stderr": {
+            "byte_count": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "stdout": {
+            "byte_count": 49,
+            "sha256": "f96d376b77194fa125617be587ad0bf4caac6e460c51df2550a7d9d266734ea3"
+          },
+          "subject": "workspace:sha256:d50ad1642687c605d0453b974afbb8cb8fe5117fdbf4299d615ff8b2bffc905b",
+          "timed_out": false,
+          "timeout_seconds": 300.0
+        },
+        {
+          "actor": "controlled-validation-runner",
+          "argv_sha256": "sha256:74bd7c61e57ab6ee8602d7b48543792462b537962d919aef2506f384dc432f82",
+          "check_id": "desktop_typecheck",
+          "declared_argv": [
+            "npm",
+            "--prefix",
+            "apps/desktop",
+            "run",
+            "typecheck"
+          ],
+          "duration_ms": 2118,
+          "environment": "controlled-local",
+          "evidence": "controlled-validation-runner-v1 derived status from process execution",
+          "executed_argv": [
+            "npm",
+            "--prefix",
+            "apps/desktop",
+            "run",
+            "typecheck"
+          ],
+          "exit_code": 0,
+          "finished_at": "2026-08-31T07:43:22+00:00",
+          "integrity": {
+            "issues": [],
+            "managed_content_subject_after": "workspace:sha256:d50ad1642687c605d0453b974afbb8cb8fe5117fdbf4299d615ff8b2bffc905b",
+            "managed_content_subject_before": "workspace:sha256:d50ad1642687c605d0453b974afbb8cb8fe5117fdbf4299d615ff8b2bffc905b",
+            "protected_state_digest_after": "protected-state:sha256:f7f4da39cdb0a70c5576df75e1363c01c7ad715a5f50c6ecce65d61037710532",
+            "protected_state_digest_before": "protected-state:sha256:f7f4da39cdb0a70c5576df75e1363c01c7ad715a5f50c6ecce65d61037710532",
+            "scope_hash_after": "sha256:f0c28aaf531c768e30adf00a277f642188c80330a7101f637ab3e7351f50bf8d",
+            "scope_hash_before": "sha256:f0c28aaf531c768e30adf00a277f642188c80330a7101f637ab3e7351f50bf8d",
+            "unchanged": true
+          },
+          "launch_error": null,
+          "phase": "local",
+          "plan_sha256": "sha256:5360a897915362145132adc2b959615e9b9b174e896aad78042ba20f8b48b39e",
+          "platform": {
+            "machine": "arm64",
+            "release": "25.5.0",
+            "system": "Darwin"
+          },
+          "python": {
+            "executable": "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/bin/python3.9",
+            "implementation": "CPython",
+            "version": "3.9.6"
+          },
+          "recorded_at": "2026-08-31T07:43:22+00:00",
+          "release_unit": null,
+          "release_units": [
+            "mac",
+            "win"
+          ],
+          "runner_version": "controlled-validation-runner-v1",
+          "scope_hash": "sha256:f0c28aaf531c768e30adf00a277f642188c80330a7101f637ab3e7351f50bf8d",
+          "source": "controlled-validation-runner-v1",
+          "started_at": "2026-08-31T07:43:20+00:00",
+          "status": "passed",
+          "stderr": {
+            "byte_count": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "stdout": {
+            "byte_count": 43,
+            "sha256": "5941b717f36170318a4edf3a6d0d2332a10db662e8771a11d1d14be12ea56007"
+          },
+          "subject": "workspace:sha256:d50ad1642687c605d0453b974afbb8cb8fe5117fdbf4299d615ff8b2bffc905b",
+          "timed_out": false,
+          "timeout_seconds": 300.0
+        },
+        {
+          "actor": "controlled-validation-runner",
+          "argv_sha256": "sha256:2c11d5922de5a18398038f8d6ce9fd6118d6a3c036a3150d93ef1e0dfda2445b",
+          "check_id": "desktop_tests",
+          "declared_argv": [
+            "npm",
+            "--prefix",
+            "apps/desktop",
+            "run",
+            "test"
+          ],
+          "duration_ms": 10280,
+          "environment": "controlled-local",
+          "evidence": "controlled-validation-runner-v1 derived status from process execution",
+          "executed_argv": [
+            "npm",
+            "--prefix",
+            "apps/desktop",
+            "run",
+            "test"
+          ],
+          "exit_code": 0,
+          "finished_at": "2026-08-31T07:43:33+00:00",
+          "integrity": {
+            "issues": [],
+            "managed_content_subject_after": "workspace:sha256:d50ad1642687c605d0453b974afbb8cb8fe5117fdbf4299d615ff8b2bffc905b",
+            "managed_content_subject_before": "workspace:sha256:d50ad1642687c605d0453b974afbb8cb8fe5117fdbf4299d615ff8b2bffc905b",
+            "protected_state_digest_after": "protected-state:sha256:f7f4da39cdb0a70c5576df75e1363c01c7ad715a5f50c6ecce65d61037710532",
+            "protected_state_digest_before": "protected-state:sha256:f7f4da39cdb0a70c5576df75e1363c01c7ad715a5f50c6ecce65d61037710532",
+            "scope_hash_after": "sha256:f0c28aaf531c768e30adf00a277f642188c80330a7101f637ab3e7351f50bf8d",
+            "scope_hash_before": "sha256:f0c28aaf531c768e30adf00a277f642188c80330a7101f637ab3e7351f50bf8d",
+            "unchanged": true
+          },
+          "launch_error": null,
+          "phase": "local",
+          "plan_sha256": "sha256:a0c486ccfa204de4aedf2bfd9e2960950e5da20873e4bdae589212cb0f30b550",
+          "platform": {
+            "machine": "arm64",
+            "release": "25.5.0",
+            "system": "Darwin"
+          },
+          "python": {
+            "executable": "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/bin/python3.9",
+            "implementation": "CPython",
+            "version": "3.9.6"
+          },
+          "recorded_at": "2026-08-31T07:43:33+00:00",
+          "release_unit": null,
+          "release_units": [
+            "mac",
+            "win"
+          ],
+          "runner_version": "controlled-validation-runner-v1",
+          "scope_hash": "sha256:f0c28aaf531c768e30adf00a277f642188c80330a7101f637ab3e7351f50bf8d",
+          "source": "controlled-validation-runner-v1",
+          "started_at": "2026-08-31T07:43:23+00:00",
+          "status": "passed",
+          "stderr": {
+            "byte_count": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "stdout": {
+            "byte_count": 78964,
+            "sha256": "34c5693b1f59017af9e2f82f0aee28ef24d53ed8602c997f40cfac4e063948d0"
+          },
+          "subject": "workspace:sha256:d50ad1642687c605d0453b974afbb8cb8fe5117fdbf4299d615ff8b2bffc905b",
+          "timed_out": false,
+          "timeout_seconds": 1200.0
+        },
+        {
+          "actor": "controlled-validation-runner",
+          "argv_sha256": "sha256:a58ea7f3766b307fffeb0fd1c7c2e94050b4bfb5c5b5be0153e02861a6e5cc03",
+          "check_id": "desktop_ffmpeg_runtime_tests",
+          "declared_argv": [
+            "npm",
+            "--prefix",
+            "apps/desktop",
+            "run",
+            "test:ffmpeg-runtime"
+          ],
+          "duration_ms": 646,
+          "environment": "controlled-local",
+          "evidence": "controlled-validation-runner-v1 derived status from process execution",
+          "executed_argv": [
+            "npm",
+            "--prefix",
+            "apps/desktop",
+            "run",
+            "test:ffmpeg-runtime"
+          ],
+          "exit_code": 0,
+          "finished_at": "2026-08-31T07:43:34+00:00",
+          "integrity": {
+            "issues": [],
+            "managed_content_subject_after": "workspace:sha256:d50ad1642687c605d0453b974afbb8cb8fe5117fdbf4299d615ff8b2bffc905b",
+            "managed_content_subject_before": "workspace:sha256:d50ad1642687c605d0453b974afbb8cb8fe5117fdbf4299d615ff8b2bffc905b",
+            "protected_state_digest_after": "protected-state:sha256:f7f4da39cdb0a70c5576df75e1363c01c7ad715a5f50c6ecce65d61037710532",
+            "protected_state_digest_before": "protected-state:sha256:f7f4da39cdb0a70c5576df75e1363c01c7ad715a5f50c6ecce65d61037710532",
+            "scope_hash_after": "sha256:f0c28aaf531c768e30adf00a277f642188c80330a7101f637ab3e7351f50bf8d",
+            "scope_hash_before": "sha256:f0c28aaf531c768e30adf00a277f642188c80330a7101f637ab3e7351f50bf8d",
+            "unchanged": true
+          },
+          "launch_error": null,
+          "phase": "local",
+          "plan_sha256": "sha256:0e3e0bf3cd2bc51c97880111716630fc1d296def3043bf36f1a7392154134cd3",
+          "platform": {
+            "machine": "arm64",
+            "release": "25.5.0",
+            "system": "Darwin"
+          },
+          "python": {
+            "executable": "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/bin/python3.9",
+            "implementation": "CPython",
+            "version": "3.9.6"
+          },
+          "recorded_at": "2026-08-31T07:43:34+00:00",
+          "release_unit": null,
+          "release_units": [
+            "mac",
+            "win"
+          ],
+          "runner_version": "controlled-validation-runner-v1",
+          "scope_hash": "sha256:f0c28aaf531c768e30adf00a277f642188c80330a7101f637ab3e7351f50bf8d",
+          "source": "controlled-validation-runner-v1",
+          "started_at": "2026-08-31T07:43:33+00:00",
+          "status": "passed",
+          "stderr": {
+            "byte_count": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "stdout": {
+            "byte_count": 4265,
+            "sha256": "47943e0ba9fe151be00b94187a25d05d69a2e9dac32c67d19786f92b70f0d60f"
+          },
+          "subject": "workspace:sha256:d50ad1642687c605d0453b974afbb8cb8fe5117fdbf4299d615ff8b2bffc905b",
+          "timed_out": false,
+          "timeout_seconds": 600.0
+        },
+        {
+          "actor": "controlled-validation-runner",
+          "argv_sha256": "sha256:440b273f9514d59905b5b71b68eea3104d588cc5fef2cc4c9420d47ac9abb5b8",
+          "check_id": "desktop_learned_runtime_tests",
+          "declared_argv": [
+            "npm",
+            "--prefix",
+            "apps/desktop",
+            "run",
+            "test:learned-runtime"
+          ],
+          "duration_ms": 757,
+          "environment": "controlled-local",
+          "evidence": "controlled-validation-runner-v1 derived status from process execution",
+          "executed_argv": [
+            "npm",
+            "--prefix",
+            "apps/desktop",
+            "run",
+            "test:learned-runtime"
+          ],
+          "exit_code": 0,
+          "finished_at": "2026-08-31T07:43:34+00:00",
+          "integrity": {
+            "issues": [],
+            "managed_content_subject_after": "workspace:sha256:d50ad1642687c605d0453b974afbb8cb8fe5117fdbf4299d615ff8b2bffc905b",
+            "managed_content_subject_before": "workspace:sha256:d50ad1642687c605d0453b974afbb8cb8fe5117fdbf4299d615ff8b2bffc905b",
+            "protected_state_digest_after": "protected-state:sha256:f7f4da39cdb0a70c5576df75e1363c01c7ad715a5f50c6ecce65d61037710532",
+            "protected_state_digest_before": "protected-state:sha256:f7f4da39cdb0a70c5576df75e1363c01c7ad715a5f50c6ecce65d61037710532",
+            "scope_hash_after": "sha256:f0c28aaf531c768e30adf00a277f642188c80330a7101f637ab3e7351f50bf8d",
+            "scope_hash_before": "sha256:f0c28aaf531c768e30adf00a277f642188c80330a7101f637ab3e7351f50bf8d",
+            "unchanged": true
+          },
+          "launch_error": null,
+          "phase": "local",
+          "plan_sha256": "sha256:10343b475bfb8eddd968d625a9d77a9da0f8fe9c9cb2540c2b43c7d87ed9285d",
+          "platform": {
+            "machine": "arm64",
+            "release": "25.5.0",
+            "system": "Darwin"
+          },
+          "python": {
+            "executable": "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/bin/python3.9",
+            "implementation": "CPython",
+            "version": "3.9.6"
+          },
+          "recorded_at": "2026-08-31T07:43:34+00:00",
+          "release_unit": null,
+          "release_units": [
+            "mac",
+            "win"
+          ],
+          "runner_version": "controlled-validation-runner-v1",
+          "scope_hash": "sha256:f0c28aaf531c768e30adf00a277f642188c80330a7101f637ab3e7351f50bf8d",
+          "source": "controlled-validation-runner-v1",
+          "started_at": "2026-08-31T07:43:34+00:00",
+          "status": "passed",
+          "stderr": {
+            "byte_count": 585,
+            "sha256": "0c845a29cfdf57ac8b569be1f9c880b2c5d162a94415f85d6eea8b8a07be5801"
+          },
+          "stdout": {
+            "byte_count": 3187,
+            "sha256": "bd74718bf4ff73b8887d5f07fbb565e8de9b2f6598fb613ffbc2417741dfb066"
+          },
+          "subject": "workspace:sha256:d50ad1642687c605d0453b974afbb8cb8fe5117fdbf4299d615ff8b2bffc905b",
+          "timed_out": false,
+          "timeout_seconds": 600.0
+        },
+        {
+          "actor": "controlled-validation-runner",
+          "argv_sha256": "sha256:6f76d60703103fc8303191b0e6aeeee9dc60b239438400b70e2376b057f32be3",
+          "check_id": "desktop_package",
+          "declared_argv": [
+            "npm",
+            "--prefix",
+            "apps/desktop",
+            "run",
+            "package"
+          ],
+          "duration_ms": 8607,
+          "environment": "controlled-local",
+          "evidence": "controlled-validation-runner-v1 derived status from process execution",
+          "executed_argv": [
+            "npm",
+            "--prefix",
+            "apps/desktop",
+            "run",
+            "package"
+          ],
+          "exit_code": 0,
+          "finished_at": "2026-08-31T07:43:43+00:00",
+          "integrity": {
+            "issues": [],
+            "managed_content_subject_after": "workspace:sha256:d50ad1642687c605d0453b974afbb8cb8fe5117fdbf4299d615ff8b2bffc905b",
+            "managed_content_subject_before": "workspace:sha256:d50ad1642687c605d0453b974afbb8cb8fe5117fdbf4299d615ff8b2bffc905b",
+            "protected_state_digest_after": "protected-state:sha256:f7f4da39cdb0a70c5576df75e1363c01c7ad715a5f50c6ecce65d61037710532",
+            "protected_state_digest_before": "protected-state:sha256:f7f4da39cdb0a70c5576df75e1363c01c7ad715a5f50c6ecce65d61037710532",
+            "scope_hash_after": "sha256:f0c28aaf531c768e30adf00a277f642188c80330a7101f637ab3e7351f50bf8d",
+            "scope_hash_before": "sha256:f0c28aaf531c768e30adf00a277f642188c80330a7101f637ab3e7351f50bf8d",
+            "unchanged": true
+          },
+          "launch_error": null,
+          "phase": "local",
+          "plan_sha256": "sha256:ca4443614dacd5e93c4557336e119664a7d5a28f457fa11d0c41f83bab4342cc",
+          "platform": {
+            "machine": "arm64",
+            "release": "25.5.0",
+            "system": "Darwin"
+          },
+          "python": {
+            "executable": "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/bin/python3.9",
+            "implementation": "CPython",
+            "version": "3.9.6"
+          },
+          "recorded_at": "2026-08-31T07:43:43+00:00",
+          "release_unit": null,
+          "release_units": [
+            "mac",
+            "win"
+          ],
+          "runner_version": "controlled-validation-runner-v1",
+          "scope_hash": "sha256:f0c28aaf531c768e30adf00a277f642188c80330a7101f637ab3e7351f50bf8d",
+          "source": "controlled-validation-runner-v1",
+          "started_at": "2026-08-31T07:43:35+00:00",
+          "status": "passed",
+          "stderr": {
+            "byte_count": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "stdout": {
+            "byte_count": 1097,
+            "sha256": "b48b065fbc79677e1c84efcedd85e95d71945de8e300c75a786a60974a8f398d"
+          },
+          "subject": "workspace:sha256:d50ad1642687c605d0453b974afbb8cb8fe5117fdbf4299d615ff8b2bffc905b",
+          "timed_out": false,
+          "timeout_seconds": 1200.0
+        }
+      ],
+      "at": "2026-08-31T07:46:44+00:00",
+      "from_status": "LOCAL_VERIFIED",
+      "reason": "在同范围内先登记精确提交清单，再对最终内容状态重新执行受控本地验证",
+      "scope_hash": "sha256:f0c28aaf531c768e30adf00a277f642188c80330a7101f637ab3e7351f50bf8d",
+      "subject": "workspace:sha256:d50ad1642687c605d0453b974afbb8cb8fe5117fdbf4299d615ff8b2bffc905b",
+      "to_status": "IN_PROGRESS"
+    }
+  ],
+  "schema_version": 1,
+  "scope_version": 1,
+  "status": "COMMITTED",
+  "summary": "在 APP-0030 已提交的学习型媒体运行时基线上，把 M01/M02/M03/M05 依赖系统 PATH 的 FFmpeg/ffprobe 升级为随发行单元提供的平台化本地 bundle。使用固定 FFmpeg 9.0.1 源码与不含 --enable-gpl/--enable-nonfree 的 LGPL 构建；对 ffmpeg、ffprobe、许可文本、对应源码归档、构建参数和逐文件 SHA-256 生成受控清单。Electron 发行构建按目标平台验证并注入 ffmpeg-runtime；已打包客户端只解析 resources 中的受控二进制，不读取用户 PATH，不回退到 Homebrew/系统安装。开发模式保留显式 bundle 和 PATH 回退以便测试。缺失、篡改、目标不匹配或无执行权限时能力失败关闭并产生明确 limitations，不联网下载、不静默切换。完成 macOS arm64 真实二进制、完整学习型运行时与 Electron .app 联合打包验证；macOS x64 与 Windows x64 建立同一构建和验证合同，仍需各自原生发行环境产出二进制。本任务不引入 GPL/nonfree 编解码器、GPU、后台下载、自建托管、发布或最终合并。",
+  "task_id": "APP-0032",
+  "updated_at": "2026-08-31T07:48:14+00:00",
+  "validation": {
+    "required": [
+      {
+        "argv": [
+          "python3",
+          "tools/governance/reconcile.py",
+          "docs",
+          "--json"
+        ],
+        "gates": [
+          "LOCAL_VERIFIED",
+          "CI_VERIFIED",
+          "POST_MERGE_VERIFIED"
+        ],
+        "id": "docs_reconcile",
+        "release_units": [
+          "mac",
+          "win"
+        ],
+        "timeout_seconds": 120
+      },
+      {
+        "argv": [
+          "python3",
+          "tools/governance/reconcile.py",
+          "static",
+          "--json"
+        ],
+        "gates": [
+          "LOCAL_VERIFIED",
+          "CI_VERIFIED",
+          "POST_MERGE_VERIFIED"
+        ],
+        "id": "repository_reconcile",
+        "release_units": [
+          "mac",
+          "win"
+        ],
+        "timeout_seconds": 120
+      },
+      {
+        "argv": [
+          "npm",
+          "--prefix",
+          "apps/desktop",
+          "run",
+          "lint"
+        ],
+        "gates": [
+          "LOCAL_VERIFIED",
+          "CI_VERIFIED",
+          "POST_MERGE_VERIFIED"
+        ],
+        "id": "desktop_lint",
+        "release_units": [
+          "mac",
+          "win"
+        ],
+        "timeout_seconds": 300
+      },
+      {
+        "argv": [
+          "npm",
+          "--prefix",
+          "apps/desktop",
+          "run",
+          "typecheck"
+        ],
+        "gates": [
+          "LOCAL_VERIFIED",
+          "CI_VERIFIED",
+          "POST_MERGE_VERIFIED"
+        ],
+        "id": "desktop_typecheck",
+        "release_units": [
+          "mac",
+          "win"
+        ],
+        "timeout_seconds": 300
+      },
+      {
+        "argv": [
+          "npm",
+          "--prefix",
+          "apps/desktop",
+          "run",
+          "test"
+        ],
+        "gates": [
+          "LOCAL_VERIFIED",
+          "CI_VERIFIED",
+          "POST_MERGE_VERIFIED"
+        ],
+        "id": "desktop_tests",
+        "release_units": [
+          "mac",
+          "win"
+        ],
+        "timeout_seconds": 1200
+      },
+      {
+        "argv": [
+          "npm",
+          "--prefix",
+          "apps/desktop",
+          "run",
+          "test:ffmpeg-runtime"
+        ],
+        "gates": [
+          "LOCAL_VERIFIED",
+          "CI_VERIFIED",
+          "POST_MERGE_VERIFIED"
+        ],
+        "id": "desktop_ffmpeg_runtime_tests",
+        "release_units": [
+          "mac",
+          "win"
+        ],
+        "timeout_seconds": 600
+      },
+      {
+        "argv": [
+          "npm",
+          "--prefix",
+          "apps/desktop",
+          "run",
+          "test:learned-runtime"
+        ],
+        "gates": [
+          "LOCAL_VERIFIED",
+          "CI_VERIFIED",
+          "POST_MERGE_VERIFIED"
+        ],
+        "id": "desktop_learned_runtime_tests",
+        "release_units": [
+          "mac",
+          "win"
+        ],
+        "timeout_seconds": 600
+      },
+      {
+        "argv": [
+          "npm",
+          "--prefix",
+          "apps/desktop",
+          "run",
+          "package"
+        ],
+        "gates": [
+          "LOCAL_VERIFIED",
+          "CI_VERIFIED",
+          "POST_MERGE_VERIFIED"
+        ],
+        "id": "desktop_package",
+        "release_units": [
+          "mac",
+          "win"
+        ],
+        "timeout_seconds": 1200
+      }
+    ],
+    "results": [
+      {
+        "actor": "controlled-validation-runner",
+        "argv_sha256": "sha256:a680dbd79de283bc8732535d34ed1815c428be8b0af95385158f61985e02de2c",
+        "check_id": "docs_reconcile",
+        "declared_argv": [
+          "python3",
+          "tools/governance/reconcile.py",
+          "docs",
+          "--json"
+        ],
+        "duration_ms": 822,
+        "environment": "controlled-local",
+        "evidence": "controlled-validation-runner-v1 derived status from process execution",
+        "executed_argv": [
+          "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/bin/python3.9",
+          "tools/governance/reconcile.py",
+          "docs",
+          "--json"
+        ],
+        "exit_code": 0,
+        "finished_at": "2026-08-31T07:47:08+00:00",
+        "integrity": {
+          "issues": [],
+          "managed_content_subject_after": "workspace:sha256:4a82ffaa0b53787e85b5107ef40546f8b7c1c1a4323b22341787875e8ab9561e",
+          "managed_content_subject_before": "workspace:sha256:4a82ffaa0b53787e85b5107ef40546f8b7c1c1a4323b22341787875e8ab9561e",
+          "protected_state_digest_after": "protected-state:sha256:7a6f5a29bf5f2eb53271aae0855d0ed54cc21333327ff966f1d43b763a8f1f77",
+          "protected_state_digest_before": "protected-state:sha256:7a6f5a29bf5f2eb53271aae0855d0ed54cc21333327ff966f1d43b763a8f1f77",
+          "scope_hash_after": "sha256:f0c28aaf531c768e30adf00a277f642188c80330a7101f637ab3e7351f50bf8d",
+          "scope_hash_before": "sha256:f0c28aaf531c768e30adf00a277f642188c80330a7101f637ab3e7351f50bf8d",
+          "unchanged": true
+        },
+        "launch_error": null,
+        "phase": "local",
+        "plan_sha256": "sha256:4740be12410ac8ec467d82615daaf967b78c6790dd25d441bb6cb864732d690d",
+        "platform": {
+          "machine": "arm64",
+          "release": "25.5.0",
+          "system": "Darwin"
+        },
+        "python": {
+          "executable": "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/bin/python3.9",
+          "implementation": "CPython",
+          "version": "3.9.6"
+        },
+        "recorded_at": "2026-08-31T07:47:08+00:00",
+        "release_unit": null,
+        "release_units": [
+          "mac",
+          "win"
+        ],
+        "runner_version": "controlled-validation-runner-v1",
+        "scope_hash": "sha256:f0c28aaf531c768e30adf00a277f642188c80330a7101f637ab3e7351f50bf8d",
+        "source": "controlled-validation-runner-v1",
+        "started_at": "2026-08-31T07:47:07+00:00",
+        "status": "passed",
+        "stderr": {
+          "byte_count": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "stdout": {
+          "byte_count": 21861,
+          "sha256": "184587726e4aab381aecad6ca2f46787de371742ba3e860961af4e431640ed41"
+        },
+        "subject": "workspace:sha256:4a82ffaa0b53787e85b5107ef40546f8b7c1c1a4323b22341787875e8ab9561e",
+        "timed_out": false,
+        "timeout_seconds": 120.0
+      },
+      {
+        "actor": "controlled-validation-runner",
+        "argv_sha256": "sha256:e00bcb3ab83778088a7c5e5a6f63792549dcff2cf5b16922fde245973f5b644c",
+        "check_id": "repository_reconcile",
+        "declared_argv": [
+          "python3",
+          "tools/governance/reconcile.py",
+          "static",
+          "--json"
+        ],
+        "duration_ms": 807,
+        "environment": "controlled-local",
+        "evidence": "controlled-validation-runner-v1 derived status from process execution",
+        "executed_argv": [
+          "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/bin/python3.9",
+          "tools/governance/reconcile.py",
+          "static",
+          "--json"
+        ],
+        "exit_code": 0,
+        "finished_at": "2026-08-31T07:47:09+00:00",
+        "integrity": {
+          "issues": [],
+          "managed_content_subject_after": "workspace:sha256:4a82ffaa0b53787e85b5107ef40546f8b7c1c1a4323b22341787875e8ab9561e",
+          "managed_content_subject_before": "workspace:sha256:4a82ffaa0b53787e85b5107ef40546f8b7c1c1a4323b22341787875e8ab9561e",
+          "protected_state_digest_after": "protected-state:sha256:7a6f5a29bf5f2eb53271aae0855d0ed54cc21333327ff966f1d43b763a8f1f77",
+          "protected_state_digest_before": "protected-state:sha256:7a6f5a29bf5f2eb53271aae0855d0ed54cc21333327ff966f1d43b763a8f1f77",
+          "scope_hash_after": "sha256:f0c28aaf531c768e30adf00a277f642188c80330a7101f637ab3e7351f50bf8d",
+          "scope_hash_before": "sha256:f0c28aaf531c768e30adf00a277f642188c80330a7101f637ab3e7351f50bf8d",
+          "unchanged": true
+        },
+        "launch_error": null,
+        "phase": "local",
+        "plan_sha256": "sha256:fa1a62b36699931ec7d87b101be653fff74aec45419fa9dfe5f1e90857bb5699",
+        "platform": {
+          "machine": "arm64",
+          "release": "25.5.0",
+          "system": "Darwin"
+        },
+        "python": {
+          "executable": "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/bin/python3.9",
+          "implementation": "CPython",
+          "version": "3.9.6"
+        },
+        "recorded_at": "2026-08-31T07:47:09+00:00",
+        "release_unit": null,
+        "release_units": [
+          "mac",
+          "win"
+        ],
+        "runner_version": "controlled-validation-runner-v1",
+        "scope_hash": "sha256:f0c28aaf531c768e30adf00a277f642188c80330a7101f637ab3e7351f50bf8d",
+        "source": "controlled-validation-runner-v1",
+        "started_at": "2026-08-31T07:47:08+00:00",
+        "status": "passed",
+        "stderr": {
+          "byte_count": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "stdout": {
+          "byte_count": 23766,
+          "sha256": "c66775e5dfa4e1006e7eb0a92ac7a19f616dfb611b216e5d90464ed4e79aa8c1"
+        },
+        "subject": "workspace:sha256:4a82ffaa0b53787e85b5107ef40546f8b7c1c1a4323b22341787875e8ab9561e",
+        "timed_out": false,
+        "timeout_seconds": 120.0
+      },
+      {
+        "actor": "controlled-validation-runner",
+        "argv_sha256": "sha256:08914c8f7756f4b4b31416e9c69e2eaae2ceb94b35ac5813fe5a5116994d9aca",
+        "check_id": "desktop_lint",
+        "declared_argv": [
+          "npm",
+          "--prefix",
+          "apps/desktop",
+          "run",
+          "lint"
+        ],
+        "duration_ms": 2001,
+        "environment": "controlled-local",
+        "evidence": "controlled-validation-runner-v1 derived status from process execution",
+        "executed_argv": [
+          "npm",
+          "--prefix",
+          "apps/desktop",
+          "run",
+          "lint"
+        ],
+        "exit_code": 0,
+        "finished_at": "2026-08-31T07:47:11+00:00",
+        "integrity": {
+          "issues": [],
+          "managed_content_subject_after": "workspace:sha256:4a82ffaa0b53787e85b5107ef40546f8b7c1c1a4323b22341787875e8ab9561e",
+          "managed_content_subject_before": "workspace:sha256:4a82ffaa0b53787e85b5107ef40546f8b7c1c1a4323b22341787875e8ab9561e",
+          "protected_state_digest_after": "protected-state:sha256:7a6f5a29bf5f2eb53271aae0855d0ed54cc21333327ff966f1d43b763a8f1f77",
+          "protected_state_digest_before": "protected-state:sha256:7a6f5a29bf5f2eb53271aae0855d0ed54cc21333327ff966f1d43b763a8f1f77",
+          "scope_hash_after": "sha256:f0c28aaf531c768e30adf00a277f642188c80330a7101f637ab3e7351f50bf8d",
+          "scope_hash_before": "sha256:f0c28aaf531c768e30adf00a277f642188c80330a7101f637ab3e7351f50bf8d",
+          "unchanged": true
+        },
+        "launch_error": null,
+        "phase": "local",
+        "plan_sha256": "sha256:b933dd8afe4834e577f59c65204adbcdc2b2393c158a69a61181e1cd5d9bc5ec",
+        "platform": {
+          "machine": "arm64",
+          "release": "25.5.0",
+          "system": "Darwin"
+        },
+        "python": {
+          "executable": "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/bin/python3.9",
+          "implementation": "CPython",
+          "version": "3.9.6"
+        },
+        "recorded_at": "2026-08-31T07:47:11+00:00",
+        "release_unit": null,
+        "release_units": [
+          "mac",
+          "win"
+        ],
+        "runner_version": "controlled-validation-runner-v1",
+        "scope_hash": "sha256:f0c28aaf531c768e30adf00a277f642188c80330a7101f637ab3e7351f50bf8d",
+        "source": "controlled-validation-runner-v1",
+        "started_at": "2026-08-31T07:47:09+00:00",
+        "status": "passed",
+        "stderr": {
+          "byte_count": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "stdout": {
+          "byte_count": 49,
+          "sha256": "f96d376b77194fa125617be587ad0bf4caac6e460c51df2550a7d9d266734ea3"
+        },
+        "subject": "workspace:sha256:4a82ffaa0b53787e85b5107ef40546f8b7c1c1a4323b22341787875e8ab9561e",
+        "timed_out": false,
+        "timeout_seconds": 300.0
+      },
+      {
+        "actor": "controlled-validation-runner",
+        "argv_sha256": "sha256:74bd7c61e57ab6ee8602d7b48543792462b537962d919aef2506f384dc432f82",
+        "check_id": "desktop_typecheck",
+        "declared_argv": [
+          "npm",
+          "--prefix",
+          "apps/desktop",
+          "run",
+          "typecheck"
+        ],
+        "duration_ms": 1789,
+        "environment": "controlled-local",
+        "evidence": "controlled-validation-runner-v1 derived status from process execution",
+        "executed_argv": [
+          "npm",
+          "--prefix",
+          "apps/desktop",
+          "run",
+          "typecheck"
+        ],
+        "exit_code": 0,
+        "finished_at": "2026-08-31T07:47:13+00:00",
+        "integrity": {
+          "issues": [],
+          "managed_content_subject_after": "workspace:sha256:4a82ffaa0b53787e85b5107ef40546f8b7c1c1a4323b22341787875e8ab9561e",
+          "managed_content_subject_before": "workspace:sha256:4a82ffaa0b53787e85b5107ef40546f8b7c1c1a4323b22341787875e8ab9561e",
+          "protected_state_digest_after": "protected-state:sha256:7a6f5a29bf5f2eb53271aae0855d0ed54cc21333327ff966f1d43b763a8f1f77",
+          "protected_state_digest_before": "protected-state:sha256:7a6f5a29bf5f2eb53271aae0855d0ed54cc21333327ff966f1d43b763a8f1f77",
+          "scope_hash_after": "sha256:f0c28aaf531c768e30adf00a277f642188c80330a7101f637ab3e7351f50bf8d",
+          "scope_hash_before": "sha256:f0c28aaf531c768e30adf00a277f642188c80330a7101f637ab3e7351f50bf8d",
+          "unchanged": true
+        },
+        "launch_error": null,
+        "phase": "local",
+        "plan_sha256": "sha256:5360a897915362145132adc2b959615e9b9b174e896aad78042ba20f8b48b39e",
+        "platform": {
+          "machine": "arm64",
+          "release": "25.5.0",
+          "system": "Darwin"
+        },
+        "python": {
+          "executable": "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/bin/python3.9",
+          "implementation": "CPython",
+          "version": "3.9.6"
+        },
+        "recorded_at": "2026-08-31T07:47:13+00:00",
+        "release_unit": null,
+        "release_units": [
+          "mac",
+          "win"
+        ],
+        "runner_version": "controlled-validation-runner-v1",
+        "scope_hash": "sha256:f0c28aaf531c768e30adf00a277f642188c80330a7101f637ab3e7351f50bf8d",
+        "source": "controlled-validation-runner-v1",
+        "started_at": "2026-08-31T07:47:11+00:00",
+        "status": "passed",
+        "stderr": {
+          "byte_count": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "stdout": {
+          "byte_count": 43,
+          "sha256": "5941b717f36170318a4edf3a6d0d2332a10db662e8771a11d1d14be12ea56007"
+        },
+        "subject": "workspace:sha256:4a82ffaa0b53787e85b5107ef40546f8b7c1c1a4323b22341787875e8ab9561e",
+        "timed_out": false,
+        "timeout_seconds": 300.0
+      },
+      {
+        "actor": "controlled-validation-runner",
+        "argv_sha256": "sha256:2c11d5922de5a18398038f8d6ce9fd6118d6a3c036a3150d93ef1e0dfda2445b",
+        "check_id": "desktop_tests",
+        "declared_argv": [
+          "npm",
+          "--prefix",
+          "apps/desktop",
+          "run",
+          "test"
+        ],
+        "duration_ms": 10256,
+        "environment": "controlled-local",
+        "evidence": "controlled-validation-runner-v1 derived status from process execution",
+        "executed_argv": [
+          "npm",
+          "--prefix",
+          "apps/desktop",
+          "run",
+          "test"
+        ],
+        "exit_code": 0,
+        "finished_at": "2026-08-31T07:47:23+00:00",
+        "integrity": {
+          "issues": [],
+          "managed_content_subject_after": "workspace:sha256:4a82ffaa0b53787e85b5107ef40546f8b7c1c1a4323b22341787875e8ab9561e",
+          "managed_content_subject_before": "workspace:sha256:4a82ffaa0b53787e85b5107ef40546f8b7c1c1a4323b22341787875e8ab9561e",
+          "protected_state_digest_after": "protected-state:sha256:7a6f5a29bf5f2eb53271aae0855d0ed54cc21333327ff966f1d43b763a8f1f77",
+          "protected_state_digest_before": "protected-state:sha256:7a6f5a29bf5f2eb53271aae0855d0ed54cc21333327ff966f1d43b763a8f1f77",
+          "scope_hash_after": "sha256:f0c28aaf531c768e30adf00a277f642188c80330a7101f637ab3e7351f50bf8d",
+          "scope_hash_before": "sha256:f0c28aaf531c768e30adf00a277f642188c80330a7101f637ab3e7351f50bf8d",
+          "unchanged": true
+        },
+        "launch_error": null,
+        "phase": "local",
+        "plan_sha256": "sha256:a0c486ccfa204de4aedf2bfd9e2960950e5da20873e4bdae589212cb0f30b550",
+        "platform": {
+          "machine": "arm64",
+          "release": "25.5.0",
+          "system": "Darwin"
+        },
+        "python": {
+          "executable": "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/bin/python3.9",
+          "implementation": "CPython",
+          "version": "3.9.6"
+        },
+        "recorded_at": "2026-08-31T07:47:23+00:00",
+        "release_unit": null,
+        "release_units": [
+          "mac",
+          "win"
+        ],
+        "runner_version": "controlled-validation-runner-v1",
+        "scope_hash": "sha256:f0c28aaf531c768e30adf00a277f642188c80330a7101f637ab3e7351f50bf8d",
+        "source": "controlled-validation-runner-v1",
+        "started_at": "2026-08-31T07:47:13+00:00",
+        "status": "passed",
+        "stderr": {
+          "byte_count": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "stdout": {
+          "byte_count": 78961,
+          "sha256": "20c53dd37420c3465cfbc1c26f45c62b755895378ad82a61b954a0f123307c1e"
+        },
+        "subject": "workspace:sha256:4a82ffaa0b53787e85b5107ef40546f8b7c1c1a4323b22341787875e8ab9561e",
+        "timed_out": false,
+        "timeout_seconds": 1200.0
+      },
+      {
+        "actor": "controlled-validation-runner",
+        "argv_sha256": "sha256:a58ea7f3766b307fffeb0fd1c7c2e94050b4bfb5c5b5be0153e02861a6e5cc03",
+        "check_id": "desktop_ffmpeg_runtime_tests",
+        "declared_argv": [
+          "npm",
+          "--prefix",
+          "apps/desktop",
+          "run",
+          "test:ffmpeg-runtime"
+        ],
+        "duration_ms": 595,
+        "environment": "controlled-local",
+        "evidence": "controlled-validation-runner-v1 derived status from process execution",
+        "executed_argv": [
+          "npm",
+          "--prefix",
+          "apps/desktop",
+          "run",
+          "test:ffmpeg-runtime"
+        ],
+        "exit_code": 0,
+        "finished_at": "2026-08-31T07:47:24+00:00",
+        "integrity": {
+          "issues": [],
+          "managed_content_subject_after": "workspace:sha256:4a82ffaa0b53787e85b5107ef40546f8b7c1c1a4323b22341787875e8ab9561e",
+          "managed_content_subject_before": "workspace:sha256:4a82ffaa0b53787e85b5107ef40546f8b7c1c1a4323b22341787875e8ab9561e",
+          "protected_state_digest_after": "protected-state:sha256:7a6f5a29bf5f2eb53271aae0855d0ed54cc21333327ff966f1d43b763a8f1f77",
+          "protected_state_digest_before": "protected-state:sha256:7a6f5a29bf5f2eb53271aae0855d0ed54cc21333327ff966f1d43b763a8f1f77",
+          "scope_hash_after": "sha256:f0c28aaf531c768e30adf00a277f642188c80330a7101f637ab3e7351f50bf8d",
+          "scope_hash_before": "sha256:f0c28aaf531c768e30adf00a277f642188c80330a7101f637ab3e7351f50bf8d",
+          "unchanged": true
+        },
+        "launch_error": null,
+        "phase": "local",
+        "plan_sha256": "sha256:0e3e0bf3cd2bc51c97880111716630fc1d296def3043bf36f1a7392154134cd3",
+        "platform": {
+          "machine": "arm64",
+          "release": "25.5.0",
+          "system": "Darwin"
+        },
+        "python": {
+          "executable": "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/bin/python3.9",
+          "implementation": "CPython",
+          "version": "3.9.6"
+        },
+        "recorded_at": "2026-08-31T07:47:24+00:00",
+        "release_unit": null,
+        "release_units": [
+          "mac",
+          "win"
+        ],
+        "runner_version": "controlled-validation-runner-v1",
+        "scope_hash": "sha256:f0c28aaf531c768e30adf00a277f642188c80330a7101f637ab3e7351f50bf8d",
+        "source": "controlled-validation-runner-v1",
+        "started_at": "2026-08-31T07:47:23+00:00",
+        "status": "passed",
+        "stderr": {
+          "byte_count": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "stdout": {
+          "byte_count": 4265,
+          "sha256": "ab2472d5ef8df3177635c47b76c4fe359c82ef27e168561bb91d27e769c0f9ed"
+        },
+        "subject": "workspace:sha256:4a82ffaa0b53787e85b5107ef40546f8b7c1c1a4323b22341787875e8ab9561e",
+        "timed_out": false,
+        "timeout_seconds": 600.0
+      },
+      {
+        "actor": "controlled-validation-runner",
+        "argv_sha256": "sha256:440b273f9514d59905b5b71b68eea3104d588cc5fef2cc4c9420d47ac9abb5b8",
+        "check_id": "desktop_learned_runtime_tests",
+        "declared_argv": [
+          "npm",
+          "--prefix",
+          "apps/desktop",
+          "run",
+          "test:learned-runtime"
+        ],
+        "duration_ms": 770,
+        "environment": "controlled-local",
+        "evidence": "controlled-validation-runner-v1 derived status from process execution",
+        "executed_argv": [
+          "npm",
+          "--prefix",
+          "apps/desktop",
+          "run",
+          "test:learned-runtime"
+        ],
+        "exit_code": 0,
+        "finished_at": "2026-08-31T07:47:25+00:00",
+        "integrity": {
+          "issues": [],
+          "managed_content_subject_after": "workspace:sha256:4a82ffaa0b53787e85b5107ef40546f8b7c1c1a4323b22341787875e8ab9561e",
+          "managed_content_subject_before": "workspace:sha256:4a82ffaa0b53787e85b5107ef40546f8b7c1c1a4323b22341787875e8ab9561e",
+          "protected_state_digest_after": "protected-state:sha256:7a6f5a29bf5f2eb53271aae0855d0ed54cc21333327ff966f1d43b763a8f1f77",
+          "protected_state_digest_before": "protected-state:sha256:7a6f5a29bf5f2eb53271aae0855d0ed54cc21333327ff966f1d43b763a8f1f77",
+          "scope_hash_after": "sha256:f0c28aaf531c768e30adf00a277f642188c80330a7101f637ab3e7351f50bf8d",
+          "scope_hash_before": "sha256:f0c28aaf531c768e30adf00a277f642188c80330a7101f637ab3e7351f50bf8d",
+          "unchanged": true
+        },
+        "launch_error": null,
+        "phase": "local",
+        "plan_sha256": "sha256:10343b475bfb8eddd968d625a9d77a9da0f8fe9c9cb2540c2b43c7d87ed9285d",
+        "platform": {
+          "machine": "arm64",
+          "release": "25.5.0",
+          "system": "Darwin"
+        },
+        "python": {
+          "executable": "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/bin/python3.9",
+          "implementation": "CPython",
+          "version": "3.9.6"
+        },
+        "recorded_at": "2026-08-31T07:47:25+00:00",
+        "release_unit": null,
+        "release_units": [
+          "mac",
+          "win"
+        ],
+        "runner_version": "controlled-validation-runner-v1",
+        "scope_hash": "sha256:f0c28aaf531c768e30adf00a277f642188c80330a7101f637ab3e7351f50bf8d",
+        "source": "controlled-validation-runner-v1",
+        "started_at": "2026-08-31T07:47:24+00:00",
+        "status": "passed",
+        "stderr": {
+          "byte_count": 585,
+          "sha256": "0c845a29cfdf57ac8b569be1f9c880b2c5d162a94415f85d6eea8b8a07be5801"
+        },
+        "stdout": {
+          "byte_count": 3188,
+          "sha256": "fe33ff8ddd3eb9381887bcc6ce90c699fd6499361ca717c3feaeba623c912c96"
+        },
+        "subject": "workspace:sha256:4a82ffaa0b53787e85b5107ef40546f8b7c1c1a4323b22341787875e8ab9561e",
+        "timed_out": false,
+        "timeout_seconds": 600.0
+      },
+      {
+        "actor": "controlled-validation-runner",
+        "argv_sha256": "sha256:6f76d60703103fc8303191b0e6aeeee9dc60b239438400b70e2376b057f32be3",
+        "check_id": "desktop_package",
+        "declared_argv": [
+          "npm",
+          "--prefix",
+          "apps/desktop",
+          "run",
+          "package"
+        ],
+        "duration_ms": 8243,
+        "environment": "controlled-local",
+        "evidence": "controlled-validation-runner-v1 derived status from process execution",
+        "executed_argv": [
+          "npm",
+          "--prefix",
+          "apps/desktop",
+          "run",
+          "package"
+        ],
+        "exit_code": 0,
+        "finished_at": "2026-08-31T07:47:33+00:00",
+        "integrity": {
+          "issues": [],
+          "managed_content_subject_after": "workspace:sha256:4a82ffaa0b53787e85b5107ef40546f8b7c1c1a4323b22341787875e8ab9561e",
+          "managed_content_subject_before": "workspace:sha256:4a82ffaa0b53787e85b5107ef40546f8b7c1c1a4323b22341787875e8ab9561e",
+          "protected_state_digest_after": "protected-state:sha256:7a6f5a29bf5f2eb53271aae0855d0ed54cc21333327ff966f1d43b763a8f1f77",
+          "protected_state_digest_before": "protected-state:sha256:7a6f5a29bf5f2eb53271aae0855d0ed54cc21333327ff966f1d43b763a8f1f77",
+          "scope_hash_after": "sha256:f0c28aaf531c768e30adf00a277f642188c80330a7101f637ab3e7351f50bf8d",
+          "scope_hash_before": "sha256:f0c28aaf531c768e30adf00a277f642188c80330a7101f637ab3e7351f50bf8d",
+          "unchanged": true
+        },
+        "launch_error": null,
+        "phase": "local",
+        "plan_sha256": "sha256:ca4443614dacd5e93c4557336e119664a7d5a28f457fa11d0c41f83bab4342cc",
+        "platform": {
+          "machine": "arm64",
+          "release": "25.5.0",
+          "system": "Darwin"
+        },
+        "python": {
+          "executable": "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/bin/python3.9",
+          "implementation": "CPython",
+          "version": "3.9.6"
+        },
+        "recorded_at": "2026-08-31T07:47:33+00:00",
+        "release_unit": null,
+        "release_units": [
+          "mac",
+          "win"
+        ],
+        "runner_version": "controlled-validation-runner-v1",
+        "scope_hash": "sha256:f0c28aaf531c768e30adf00a277f642188c80330a7101f637ab3e7351f50bf8d",
+        "source": "controlled-validation-runner-v1",
+        "started_at": "2026-08-31T07:47:25+00:00",
+        "status": "passed",
+        "stderr": {
+          "byte_count": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "stdout": {
+          "byte_count": 1097,
+          "sha256": "b48b065fbc79677e1c84efcedd85e95d71945de8e300c75a786a60974a8f398d"
+        },
+        "subject": "workspace:sha256:4a82ffaa0b53787e85b5107ef40546f8b7c1c1a4323b22341787875e8ab9561e",
+        "timed_out": false,
+        "timeout_seconds": 1200.0
+      }
+    ]
+  }
+}
