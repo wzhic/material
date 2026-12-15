@@ -37,4 +37,6 @@ OpenAI 兼容视觉配置、M02 临时代表帧、主进程 JPEG 限额、Chat C
 
 随客户端发行的 PaddleOCR、faster-whisper 与 YAMNet 本地 bundle、manifest / hash 校验、目标平台打包、固定样例烟测和整包恢复见 [本地学习型媒体生产运行时-TRB-0019-v1.0](本地学习型媒体生产运行时-TRB-0019-v1.0.md)。
 
+随客户端发行的 FFmpeg / ffprobe LGPL bundle、官方源码、构建参数、完整性校验、目标平台打包和整包恢复见 [内置FFmpeg媒体运行时-TRB-0020-v1.0](内置FFmpeg媒体运行时-TRB-0020-v1.0.md)。
+
 不得用删除状态、关闭 Hook、跳过测试、直接修改受保护记录或改写 Git 历史作为排障手段。普通网络重试和范围内可逆修复不需要逐项确认。

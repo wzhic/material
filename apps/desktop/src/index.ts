@@ -27,6 +27,7 @@ import {
   materialSessionSourceResolver,
   registerDeterministicMediaTools,
 } from './media-tools';
+import { resolveFfmpegRuntimeConfiguration } from './media-tools/ffmpeg-runtime-configuration';
 import { resolveLearnedRuntimeConfiguration } from './media-tools/learned-runtime-configuration';
 import { registerModelIpc } from './model/ipc';
 import {
@@ -181,11 +182,19 @@ app.whenReady().then(async () => {
       ? ['/opt/homebrew/bin', '/usr/local/bin', '/usr/bin', '/bin']
       : []),
   ].filter((value): value is string => Boolean(value)).join(path.delimiter);
+  const ffmpegRuntimeConfiguration = await resolveFfmpegRuntimeConfiguration({
+    arch: process.arch,
+    environment: process.env,
+    executableSearchPath,
+    isPackaged: app.isPackaged,
+    platform: process.platform,
+    resourcesPath: process.resourcesPath,
+  });
   const mediaSuite = registerDeterministicMediaTools(
     toolRegistry,
     materialSessionSourceResolver(materialSessionService),
     {
-      ffmpeg: { pathValue: executableSearchPath },
+      ffmpeg: ffmpegRuntimeConfiguration,
       learned: learnedRuntimeConfiguration,
     },
   );
